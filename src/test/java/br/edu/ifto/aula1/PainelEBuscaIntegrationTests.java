@@ -69,10 +69,10 @@ class PainelEBuscaIntegrationTests {
                 .andExpect(content().string(not(containsString("class=\"atalho\" href=\"/medicos/form\""))))
                 .andExpect(content().string(not(containsString("painel-destaque"))));
 
-        // Paciente: o próximo agendamento em destaque e só os atalhos da própria área.
+        // Paciente: só os atalhos da própria área. O destaque do próximo agendamento é conferido em
+        // pacienteVeOProximoAgendamento, que cria o próprio agendamento (outros testes podem cancelar os da Ana).
         mvc.perform(get("/").with(httpBasic("ana.souza", "Paciente123")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("painel-destaque")))
                 .andExpect(content().string(containsString("class=\"atalho\" href=\"/usuario/agendamentos\"")))
                 .andExpect(content().string(containsString("class=\"atalho\" href=\"/usuario/consultas\"")))
                 .andExpect(content().string(not(containsString("class=\"painel-indicador\""))))
@@ -120,6 +120,7 @@ class PainelEBuscaIntegrationTests {
                     .andExpect(status().isOk())
                     .andExpect(content().string(containsString(amanha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))))
                     .andExpect(content().string(containsString("00:01")))
+                    .andExpect(content().string(containsString("painel-destaque")))
                     .andExpect(content().string(containsString(beatriz.getNome())));
         } finally {
             agendamentos.delete(agendamento);
