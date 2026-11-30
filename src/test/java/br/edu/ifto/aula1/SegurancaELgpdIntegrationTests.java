@@ -112,6 +112,16 @@ class SegurancaELgpdIntegrationTests {
                 .andExpect(content().string(containsString("Usuário ou senha inválidos.")));
     }
 
+    @Test
+    void medicoDosDadosDeDemonstracaoEntraComASenhaDosMedicos() throws Exception {
+        // A senha errada vem antes: o login certo em seguida zera a tentativa contada.
+        mvc.perform(formLogin("/login").user("camila.ferreira").password("Paciente123"))
+                .andExpect(redirectedUrl("/login?error"));
+        mvc.perform(formLogin("/login").user("camila.ferreira").password("Medico123"))
+                .andExpect(redirectedUrl("/"));
+        assertThat(usuarios.findByLogin("camila.ferreira").orElseThrow().getTentativasFalhas()).isZero();
+    }
+
     // ---------- Política de senha ----------
 
     @Test
