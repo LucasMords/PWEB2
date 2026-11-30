@@ -90,6 +90,24 @@ check e confere o login do admin. Nada e publicado.
 **Erros.** Erros inesperados mostram uma pagina generica (`templates/error/5xx.html`);
 o detalhe tecnico fica so no log.
 
+## Layout e navegacao
+
+As paginas usam o fragmento `navbar` de `templates/fragments/layout.html`, colocado antes do
+`<main>`. Ele desenha:
+
+- uma barra lateral fixa a esquerda, com a marca e os links agrupados (Inicio, Agenda,
+  Atendimento, Cadastros, Minha area e Administracao), com icones do Bootstrap Icons. Cada
+  link aparece so para os perfis que podem abrir a pagina, e o titulo do grupo so aparece se
+  houver algum link nele;
+- uma faixa superior com o nome do usuario (atalho para "Meus dados") e o botao Sair; quem
+  nao esta logado (paginas de erro e de privacidade) ve so a marca e o botao Entrar.
+
+O link da pagina atual fica destacado (`active` e `aria-current="page"`). Como o Thymeleaf 3.1
+nao expoe a requisicao aos templates, o `NavegacaoAdvice` coloca o caminho atual no model
+(`caminhoAtual`). Em telas menores que 992 px a barra vira um menu deslizante (offcanvas do
+Bootstrap), aberto pelo botao da faixa superior; por isso o JavaScript do Bootstrap e
+carregado em todas as paginas, no `<head>`, com `defer`. A pagina de login tem layout proprio.
+
 ## Painel inicial e busca de pacientes
 
 A pagina inicial mostra um painel conforme o perfil, so com dados que o perfil ja pode ver:
