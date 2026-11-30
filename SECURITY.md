@@ -90,6 +90,12 @@ and must be stored with the same care as the database.
   is exposed over HTTP, and `/actuator/**` requires `ADMIN` in case one ever is.
 - Any authenticated user: `/` and `/usuario/**` (own data, and read-only lists of
   own bookings and own appointments, and changing the own password).
+- `ADMIN`, `ATENDENTE`, `MEDICO` and `PACIENTE`: the monthly calendar
+  (`/calendario`), each with their own scope. `ADMIN` and `ATENDENTE` see the
+  booked slots of every doctor and may filter by one (`medicoId`); a `MEDICO` only
+  sees their own schedule and a `PACIENTE` only their own bookings, both taken
+  from the authenticated account, so a `medicoId` in the URL is ignored for them.
+  Cancelled bookings and appointment notes are never shown.
 - `MEDICO` only: registering time slots (`/agenda/form`, `POST /agenda/save`, and
   in batch: `/agenda/lote`). Neither `ADMIN` nor `ATENDENTE` can.
 - `ATENDENTE` only: booking a slot for a patient

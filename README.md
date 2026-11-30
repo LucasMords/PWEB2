@@ -95,7 +95,7 @@ o detalhe tecnico fica so no log.
 As paginas usam o fragmento `navbar` de `templates/fragments/layout.html`, colocado antes do
 `<main>`. Ele desenha:
 
-- uma barra lateral fixa a esquerda, com a marca e os links agrupados (Inicio, Agenda,
+- uma barra lateral fixa a esquerda, com a marca e os links agrupados (Inicio, Calendario, Agenda,
   Atendimento, Cadastros, Minha area e Administracao), com icones do Bootstrap Icons. Cada
   link aparece so para os perfis que podem abrir a pagina, e o titulo do grupo so aparece se
   houver algum link nele;
@@ -132,6 +132,22 @@ texto e procurado literalmente: `%` e `_` nao funcionam como curingas.
 
 **Fuso horario.** A aplicacao usa o fuso do Tocantins (`America/Araguaina`) em qualquer
 maquina ou container; para trocar, defina a variavel de ambiente `CLINICA_FUSO`.
+
+## Calendario mensal
+
+`/calendario?mes=AAAA-MM` mostra a grade do mes em semanas completas, de domingo a sabado,
+com ate 3 agendamentos por dia (`HH:mm` e nome, coloridos pela situacao, com as mesmas
+cores do selo de situacao) e "+N" quando ha mais. Mes ausente ou invalido mostra o mes
+atual (pelo `Clock`). Os cancelados nao aparecem, e as observacoes das consultas nunca.
+
+- administracao e atendimento: os horarios ocupados de todos os medicos, com o paciente,
+  e filtro opcional por medico (`medicoId`); o dia leva a agenda do dia;
+- medico: so a propria agenda (o `medicoId` da URL e ignorado); o dia leva a agenda do dia;
+- paciente: so os proprios agendamentos, com o medico e a especialidade.
+
+Medico e paciente vem da conta autenticada. A grade inteira vem de uma so consulta ao banco,
+com horario, medico e paciente (`join fetch`). Em telas pequenas, a grade vira uma lista so
+com os dias que tem consultas (apenas CSS).
 
 ## Camadas
 

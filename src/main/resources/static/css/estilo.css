@@ -605,3 +605,203 @@ body {
     font-weight: 600;
     line-height: 1.2;
 }
+
+/* ---------- Calendário mensal (calendario/mes.html) ---------- */
+
+.calendario {
+    overflow: hidden;
+    border-radius: 0.75rem;
+}
+
+.calendario-cabecalho,
+.calendario-grade {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendario-cabecalho div {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--clinica-verde-escuro);
+    background-color: var(--clinica-verde-claro);
+}
+
+.calendario-grade {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.calendario-dia {
+    min-width: 0;
+    min-height: 7.5rem;
+    padding: 0.4rem;
+    border-top: 1px solid rgba(18, 107, 91, 0.1);
+    border-left: 1px solid rgba(18, 107, 91, 0.1);
+    background-color: #ffffff;
+}
+
+.calendario-dia:nth-child(7n + 1) {
+    border-left: 0;
+}
+
+/* Dias do mês anterior e do seguinte que completam as semanas: mais apagados. */
+.calendario-fora {
+    background-color: #f8faf9;
+}
+
+.calendario-fora .calendario-numero {
+    color: #8a9a96;
+}
+
+.calendario-dia-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.calendario-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.85rem;
+    height: 1.85rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #18302b;
+    text-decoration: none;
+}
+
+a.calendario-numero:hover,
+a.calendario-numero:focus-visible {
+    color: var(--clinica-verde-escuro);
+    background-color: var(--clinica-verde-claro);
+}
+
+.calendario-hoje {
+    background-color: #f1f8f6;
+    box-shadow: inset 0 3px 0 var(--clinica-verde);
+}
+
+.calendario-hoje .calendario-numero,
+.calendario-hoje a.calendario-numero:hover {
+    color: #ffffff;
+    background-color: var(--clinica-verde);
+}
+
+.calendario-dia-extenso {
+    display: none;
+    font-weight: 600;
+}
+
+.calendario-itens {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.calendario-item {
+    overflow: hidden;
+    padding: 0.15rem 0.4rem;
+    border-left: 3px solid var(--item-borda);
+    border-radius: 0.3rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--item-texto);
+    background-color: var(--item-fundo);
+}
+
+.calendario-hora {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mesmas cores do selo de situação: aguardando em amarelo, realizado em verde e falta em cinza. */
+.calendario-item-agendado {
+    --item-borda: var(--bs-warning);
+    --item-fundo: var(--bs-warning-bg-subtle);
+    --item-texto: var(--bs-warning-text-emphasis);
+}
+
+.calendario-item-realizado {
+    --item-borda: var(--bs-success);
+    --item-fundo: var(--bs-success-bg-subtle);
+    --item-texto: var(--bs-success-text-emphasis);
+}
+
+.calendario-item-faltou {
+    --item-borda: var(--bs-secondary);
+    --item-fundo: var(--bs-secondary-bg-subtle);
+    --item-texto: var(--bs-secondary-text-emphasis);
+}
+
+.calendario-mais {
+    padding: 0 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.calendario-mais a {
+    color: var(--clinica-verde);
+    text-decoration: none;
+}
+
+.calendario-mais a:hover {
+    text-decoration: underline;
+}
+
+.calendario-legenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.calendario-marcador {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-left: 3px solid var(--item-borda);
+    border-radius: 0.2rem;
+    background-color: var(--item-fundo);
+}
+
+/* Telas pequenas: em vez da grade, uma lista só com os dias que têm consultas. */
+@media (max-width: 767.98px) {
+    .calendario-cabecalho,
+    .calendario-vazio,
+    .calendario-sem-consultas {
+        display: none;
+    }
+
+    .calendario-grade {
+        grid-template-columns: 1fr;
+    }
+
+    .calendario-dia,
+    .calendario-dia:nth-child(7n + 1) {
+        min-height: 0;
+        padding: 0.75rem 1rem;
+        border-left: 0;
+    }
+
+    .calendario-dia-extenso {
+        display: inline;
+    }
+
+    .calendario-item {
+        font-size: 0.875rem;
+        white-space: normal;
+    }
+}

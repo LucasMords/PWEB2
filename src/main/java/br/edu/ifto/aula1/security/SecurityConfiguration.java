@@ -29,6 +29,7 @@ import org.springframework.security.web.header.writers.StaticHeadersWriter;
  * - MEDICO: cadastra os horários disponíveis da própria agenda;
  * - ATENDENTE: marca, cancela e reagenda consultas, confirma presença e registra falta;
  * - ADMIN, ATENDENTE e MEDICO: pacientes, consultas, a lista de médicos e a agenda;
+ * - todos os perfis: o calendário mensal, cada um com o próprio escopo;
  * - ADMIN: cadastro de médicos, exclusões, auditoria e redefinição de senhas (a conta admin
  *   também tem o perfil ATENDENTE).
  */
@@ -81,6 +82,11 @@ public class SecurityConfiguration {
                         // histórico de consultas: a equipe da clínica. O paciente não vê dados de outros.
                         .requestMatchers("/agenda/**", "/agendamentos/**", "/pacientes/**", "/medicos/**", "/consultas/**")
                                 .hasAnyRole(Perfil.ADMIN, Perfil.ATENDENTE, Perfil.MEDICO)
+
+                        // Calendário mensal: todos os perfis, cada um vê só o que já pode ver nas outras
+                        // telas (o CalendarioController usa o médico e o paciente da conta autenticada).
+                        .requestMatchers("/calendario/**")
+                                .hasAnyRole(Perfil.ADMIN, Perfil.ATENDENTE, Perfil.MEDICO, Perfil.PACIENTE)
 
                         // O restante (início e /usuario/**: os dados, os agendamentos e as consultas de
                         // quem está logado, só para leitura, e a troca da própria senha) exige apenas estar autenticado.

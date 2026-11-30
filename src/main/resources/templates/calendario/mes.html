@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- Calendário mensal. "equipe" (administração, atendimento e médico) vê o paciente de cada horário
+     e o dia leva à agenda do dia; o paciente vê o médico e a especialidade dos próprios agendamentos.
+     Em telas pequenas a grade vira uma lista só com os dias que têm consultas (estilo.css). -->
+<head th:replace="~{fragments/layout :: head('Calendário')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container" th:with="mes=${calendario.mes}, nomesDosDias=${ {'Dom','Seg','Ter','Qua','Qui','Sex','Sáb'} }">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Calendário</h1>
+            <p class="text-secondary mb-0">
+                <span th:text="${mesPorExtenso}">Janeiro de 2030</span>
+                <span class="badge text-bg-primary ms-1" th:if="${mes == mesAtual}">Mês atual</span>
+            </p>
+        </div>
+        <nav class="d-flex flex-wrap gap-2" aria-label="Navegação entre os meses">
+            <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.anterior}, medicoId=${medicoId})}">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</a>
+            <a class="btn btn-outline-secondary" th:href="@{/calendario(medicoId=${medicoId})}">Hoje</a>
+            <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.proximo}, medicoId=${medicoId})}">
+                Próximo <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </nav>
+    </div>
+
+    <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/calendario}">
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="mes">Mês</label>
+                <input type="month" class="form-control" id="mes" name="mes" th:value="${mes}">
+            </div>
+            <div class="col-sm-6 col-md-4" th:if="${medicos != null}">
+                <label class="form-label" for="medicoId">Médico</label>
+                <select class="form-select" id="medicoId" name="medicoId">
+                    <option value="">Todos</option>
+                    <option th:each="medico : ${medicos}" th:value="${medico.id}" th:text="${medico.nome}"
+                            th:selected="${medico.id == medicoId}"></option>
+                </select>
+            </div>
+            <div class="col-sm-4 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Ver</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Legenda: as mesmas cores do selo de situação (fragmento statusAgendamento). -->
+    <ul class="calendario-legenda list-unstyled d-flex flex-wrap gap-3 small text-secondary mb-3">
+        <li><span class="calendario-marcador calendario-item-agendado" aria-hidden="true"></span> Agendado</li>
+        <li><span class="calendario-marcador calendario-item-realizado" aria-hidden="true"></span> Realizado</li>
+        <li><span class="calendario-marcador calendario-item-faltou" aria-hidden="true"></span> Faltou</li>
+    </ul>
+
+    <div class="alert alert-light border" th:if="${calendario.vazio}">
+        Nenhuma consulta neste mês.
+    </div>
+
+    <section class="calendario card border-0 shadow-sm" th:classappend="${calendario.vazio} ? 'calendario-sem-consultas'"
+             th:aria-label="|Consultas de ${mesPorExtenso}|">
+        <div class="calendario-cabecalho" aria-hidden="true">
+            <div th:each="nome : ${nomesDosDias}" th:text="${nome}">Dom</div>
+        </div>
+
+        <ol class="calendario-grade">
+            <th:block th:each="semana : ${calendario.semanas}">
+                <li th:each="dia : ${semana.dias}" class="calendario-dia"
+                    th:classappend="${(dia.doMes ? '' : 'calendario-fora ') + (dia.hoje ? 'calendario-hoje ' : '') + (dia.vazio ? 'calendario-vazio' : '')}"
+                    th:with="dataBr=${#temporals.format(dia.data, 'dd/MM/yyyy')},
+                             nomeDoDia=${nomesDosDias[dia.data.dayOfWeek.value % 7]}">
+                    <div class="calendario-dia-topo">
+                        <a class="calendario-numero" th:if="${equipe}"
+                           th:href="@{/agenda/dia(data=${dia.data}, medicoId=${medicoId})}"
+                           th:aria-label="|Agenda do dia ${dataBr}|" th:text="${dia.data.dayOfMonth}">1</a>
+                        <span class="calendario-numero" th:unless="${equipe}" th:text="${dia.data.dayOfMonth}">1</span>
+                        <!-- Só aparece na lista das telas pequenas, onde não há o cabeçalho dos dias da semana. -->
+                        <span class="calendario-dia-extenso" th:text="|${nomeDoDia}, ${#temporals.format(dia.data, 'dd/MM')}|">Seg, 01/01</span>
+                        <span class="visually-hidden" th:if="${dia.hoje}">(hoje)</span>
+                    </div>
+
+                    <ul class="calendario-itens" th:unless="${dia.vazio}">
+                        <li th:each="ag : ${dia.visiveis}" class="calendario-item"
+                            th:classappend="|calendario-item-${#strings.toLowerCase(ag.status.name())}|"
+                            th:with="hora=${#temporals.format(ag.agenda.horario, 'HH:mm')},
+                                     nome=${equipe ? ag.paciente.nome : ag.agenda.medico.nome + ' (' + ag.agenda.medico.especialidade + ')'}"
+                            th:title="|${hora} · ${nome} · ${ag.status.descricao}|">
+                            <time class="calendario-hora" th:text="${hora}">09:00</time>
+                            <span class="calendario-nome" th:text="|· ${nome}|">· Nome</span>
+                            <span class="visually-hidden" th:text="|(${ag.status.descricao})|">(Agendado)</span>
+                        </li>
+                        <li th:if="${dia.excedentes > 0}" class="calendario-mais">
+                            <a th:if="${equipe}" th:href="@{/agenda/dia(data=${dia.data}, medicoId=${medicoId})}"
+                               th:text="|+${dia.excedentes}|"
+                               th:aria-label="|Mais ${dia.excedentes} na agenda do dia ${dataBr}|">+1</a>
+                            <span th:unless="${equipe}" th:text="|+${dia.excedentes}|">+1</span>
+                        </li>
+                    </ul>
+                </li>
+            </th:block>
+        </ol>
+    </section>
+</main>
+
+</body>
+</html>
