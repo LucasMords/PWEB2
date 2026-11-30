@@ -21,7 +21,10 @@ batem com as tabelas: `ddl-auto=validate`):
   Toda mudanca de tabela entra num arquivo novo (`V2__...`); um arquivo ja aplicado nunca
   e editado.
 - `src/main/resources/db/demo`: pacientes, medicos e agenda de exemplo. So entram em
-  desenvolvimento e nos testes; o perfil `prod` nao carrega esta pasta.
+  desenvolvimento e nos testes; o perfil `prod` nao carrega esta pasta. O `V2_1` acrescenta
+  dados para demonstrar o sistema: ao todo 10 medicos de especialidades diferentes e 12
+  pacientes, com consultas realizadas e a agenda das proximas duas semanas. Os logins seguem
+  `nome.sobrenome`, com as senhas ficticias `Medico123` e `Paciente123`.
 
 A conexao vem das variaveis de ambiente `DB_URL` (padrao
 `jdbc:postgresql://localhost:5432/clinica`), `DB_USUARIO` (padrao `clinica`) e `DB_SENHA`.
