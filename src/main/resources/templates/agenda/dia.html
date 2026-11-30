@@ -6,25 +6,24 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container" th:with="data=${agendaDoDia.data}, resumo=${agendaDoDia.resumo}">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-            <h1 class="h3 mb-0">Agenda do dia</h1>
-            <p class="text-secondary mb-0">
-                <span th:text="${dataPorExtenso}">segunda-feira, 01/01/2030</span>
-                <span class="badge text-bg-primary ms-1" th:if="${data == hoje}">Hoje</span>
-            </p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(data=${data.minusDays(1)}, medicoId=${medicoId})}">&larr; Anterior</a>
-            <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(medicoId=${medicoId})}">Hoje</a>
-            <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(data=${data.plusDays(1)}, medicoId=${medicoId})}">Próximo &rarr;</a>
-        </div>
-    </div>
+    <!-- O subtítulo é a data por extenso; quando é hoje, o botão "Hoje" fica marcado como atual. -->
+    <header th:replace="~{fragments/layout :: cabecalho('Agenda do dia', ${data == hoje} ? |${dataPorExtenso} (hoje)| : ${dataPorExtenso}, ~{::acoes})}">
+        <th:block th:fragment="acoes">
+            <div class="btn-group" role="group" aria-label="Navegar entre os dias">
+                <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(data=${data.minusDays(1)}, medicoId=${medicoId})}">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</a>
+                <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(medicoId=${medicoId})}"
+                   th:classappend="${data == hoje} ? 'active'" th:aria-current="${data == hoje} ? 'date'">Hoje</a>
+                <a class="btn btn-outline-secondary" th:href="@{/agenda/dia(data=${data.plusDays(1)}, medicoId=${medicoId})}">
+                    Próximo <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </div>
+        </th:block>
+    </header>
 
     <div th:replace="~{fragments/layout :: mensagem}"></div>
     <div th:replace="~{fragments/layout :: erro}"></div>
 
-    <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/agenda/dia}">
+    <form class="card card-body border-0 shadow-sm mb-3 cartao-filtro" method="get" th:action="@{/agenda/dia}">
         <div class="row g-3 align-items-end">
             <div class="col-md-3">
                 <label class="form-label" for="data">Data</label>
@@ -53,13 +52,17 @@
         <span class="badge text-bg-secondary" th:text="|${resumo.faltas} faltas|"></span>
     </div>
 
-    <div class="alert alert-light border" th:if="${agendaDoDia.vazia}">
-        Nenhum horário cadastrado nesta data.
-        <a th:href="@{/agenda/lote}" sec:authorize="hasRole('MEDICO')">Gerar horários</a>
-    </div>
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${agendaDoDia.vazia}">
+        <div th:replace="~{fragments/layout :: vazio('bi-calendar-x', 'Nenhum horário cadastrado nesta data.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-primary" th:href="@{/agenda/lote}" sec:authorize="hasRole('MEDICO')">Gerar horários</a>
+            </th:block>
+        </div>
+    </th:block>
 
     <section class="card border-0 shadow-sm mb-3" th:each="grupo : ${agendaDoDia.grupos}">
-        <div class="card-header bg-white">
+        <div class="card-header cabecalho-cartao">
             <h2 class="h6 mb-0">
                 <span th:text="${grupo.medico.nome}">Médico</span>
                 <span class="text-secondary fw-normal" th:text="|· ${grupo.medico.especialidade}|"></span>

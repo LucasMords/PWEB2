@@ -8,8 +8,8 @@
 <main class="container">
     <div class="row">
         <div class="col-lg-8">
-            <h1 class="h3 mb-1">Confirmar agendamento</h1>
-            <p class="text-secondary">Confira os dados antes de concluir. O horário só é reservado após a confirmação.</p>
+            <header th:replace="~{fragments/layout :: cabecalho('Confirmar agendamento',
+                    'Confira os dados antes de concluir. O horário só é reservado após a confirmação.', null)}"></header>
 
             <!-- novalidate: o navegador não valida nada; quem valida é o back-end -->
             <form class="card card-body border-0 shadow-sm"
@@ -21,7 +21,7 @@
 
                 <div th:replace="~{fragments/layout :: erros}"></div>
 
-                <dl class="row mb-2">
+                <dl class="row mb-2 dados-lista">
                     <dt class="col-sm-3">Médico</dt>
                     <dd class="col-sm-9" th:text="${agenda.medico.nome}"></dd>
 

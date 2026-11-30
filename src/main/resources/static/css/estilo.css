@@ -192,6 +192,279 @@ body {
     box-shadow: 0 0 0 0.25rem rgba(18, 107, 91, 0.25);
 }
 
+/* ---------- Telas: cabeçalho padrão, cartões, tabelas e estados vazios ---------- */
+
+/* Título à esquerda e ações à direita; com flex-wrap, as ações descem quando não cabem. */
+.cabecalho-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.cabecalho-pagina-texto {
+    min-width: 0;
+}
+
+.cabecalho-pagina-titulo {
+    margin-bottom: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--clinica-verde-escuro);
+}
+
+.cabecalho-pagina-subtitulo {
+    max-width: 48rem;
+    margin: 0.25rem 0 0;
+    color: #4f6661;
+}
+
+.cabecalho-pagina-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Quando o perfil não vê nenhuma das ações, a área não ocupa espaço. */
+.cabecalho-pagina-acoes:not(:has(*)) {
+    display: none;
+}
+
+/* No celular, as ações ocupam a linha inteira, abaixo do título, e os botões dividem a largura. */
+@media (max-width: 575.98px) {
+    .cabecalho-pagina-acoes {
+        width: 100%;
+    }
+
+    .cabecalho-pagina-acoes > .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* Cartões com cantos mais arredondados e sombra leve em tom verde, combinando com a barra lateral.
+   O !important é preciso porque o .shadow-sm do Bootstrap também usa. */
+.card.border-0.shadow-sm {
+    border-radius: 0.85rem;
+    box-shadow: 0 1px 2px rgba(18, 107, 91, 0.06), 0 4px 14px rgba(18, 107, 91, 0.07) !important;
+}
+
+/* Sem isto, o fundo colorido do cabeçalho da tabela ultrapassa os cantos arredondados do cartão. */
+.card > .table-responsive {
+    border-radius: inherit;
+}
+
+/* Filtros: fio verde à esquerda, para separá-los visualmente da lista logo abaixo. */
+.cartao-filtro {
+    border-left: 4px solid var(--clinica-verde) !important;
+}
+
+/* Cabeçalho de tabela suave: texto pequeno em caixa alta, sem competir com os dados. */
+.table > thead > tr > th {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--clinica-verde-escuro);
+    border-bottom: 0;
+    white-space: nowrap;
+}
+
+/* Dentro do cartão, a primeira e a última coluna ganham o mesmo recuo do corpo do cartão. */
+.card .table > :not(caption) > * > :first-child {
+    padding-left: 1.25rem;
+}
+
+.card .table > :not(caption) > * > :last-child {
+    padding-right: 1.25rem;
+}
+
+.cabecalho-cartao {
+    padding: 0.9rem 1.25rem;
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--clinica-verde-claro);
+}
+
+/* Estado vazio: centralizado, com ícone grande e a ação logo abaixo da mensagem. */
+.estado-vazio .card-body {
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+}
+
+.estado-vazio-icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.6rem;
+    color: var(--clinica-verde);
+    background-color: var(--clinica-verde-claro);
+    border-radius: 50%;
+}
+
+.estado-vazio-mensagem {
+    margin-bottom: 0;
+    font-weight: 500;
+    color: #4f6661;
+}
+
+.estado-vazio-acao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.estado-vazio-acao:not(:has(*)) {
+    display: none;
+}
+
+/* Pares rótulo/valor (confirmação, reagendamento, meus dados): rótulo discreto. */
+.dados-lista dt {
+    font-weight: 500;
+    color: #4f6661;
+}
+
+/* ---------- Painel inicial ---------- */
+
+/* Cartão de número: ícone em quadrado colorido à esquerda, valor e legenda à direita. */
+.painel-indicador {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+}
+
+.painel-indicador-icone {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.3rem;
+    border-radius: 0.75rem;
+}
+
+.painel-indicador-legenda {
+    font-size: 0.85rem;
+    color: #4f6661;
+}
+
+/* Cores dos ícones: fundo claro e ícone escuro do mesmo tom, para manter o contraste. */
+.painel-tom-verde {
+    color: var(--clinica-verde-escuro);
+    background-color: var(--clinica-verde-claro);
+}
+
+.painel-tom-azul {
+    color: #0b4f7a;
+    background-color: #e0eef8;
+}
+
+.painel-tom-amarelo {
+    color: #7a5200;
+    background-color: #fdf1d6;
+}
+
+.painel-tom-cinza {
+    color: #495057;
+    background-color: #e9ecef;
+}
+
+/* Próximo agendamento do paciente em destaque: o mesmo verde da barra lateral, texto branco. */
+.painel-destaque {
+    color: #ffffff;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.14) 0, transparent 40%),
+        linear-gradient(135deg, var(--clinica-verde) 0%, var(--clinica-verde-escuro) 100%);
+}
+
+.painel-destaque .card-body {
+    padding: 1.5rem;
+}
+
+.painel-destaque-rotulo {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.painel-destaque-data {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.painel-destaque-detalhe {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.painel-secao-titulo {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--clinica-verde-escuro);
+}
+
+/* Atalhos: o cartão inteiro é o link; o hover levanta o cartão e destaca a borda verde. */
+.atalho {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    color: inherit;
+    text-decoration: none;
+    background-color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 0.85rem;
+    box-shadow: 0 1px 2px rgba(18, 107, 91, 0.06), 0 4px 14px rgba(18, 107, 91, 0.07);
+    transition: transform 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.atalho:hover,
+.atalho:focus-visible {
+    color: inherit;
+    border-color: var(--clinica-verde);
+    box-shadow: 0 0.5rem 1.25rem rgba(18, 107, 91, 0.15);
+    transform: translateY(-2px);
+}
+
+.atalho-titulo {
+    display: block;
+    font-weight: 600;
+    color: var(--clinica-verde-escuro);
+}
+
+.atalho-descricao {
+    display: block;
+    font-size: 0.85rem;
+    color: #4f6661;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atalho {
+        transition: none;
+    }
+
+    .atalho:hover,
+    .atalho:focus-visible {
+        transform: none;
+    }
+}
+
 /* ---------- Página de login ---------- */
 
 .login-layout {
