@@ -79,6 +79,27 @@ class CalendarioIntegrationTests {
     }
 
     @Test
+    void contaDeMedicoSemMedicoVinculadoRecebe403() throws Exception {
+        // Conta só com o perfil MEDICO, sem cadastro de médico: não há agenda própria para mostrar.
+        mvc.perform(get("/calendario").with(user("medico.sem.vinculo").roles("MEDICO")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void contaComAdminEMedicoVeComoEquipe() throws Exception {
+        Medico beatriz = medicos.findByUsuarioLogin("beatriz.rocha").orElseThrow();
+        Medico eduardo = medicos.findByUsuarioLogin("eduardo.melo").orElseThrow();
+
+        MvcResult resultado = abrir(get("/calendario").param("mes", SETEMBRO)
+                .with(user("admin.medico").roles("ADMIN", "MEDICO")));
+        String html = resultado.getResponse().getContentAsString();
+
+        assertThat(html).contains("name=\"medicoId\"", "· Ana Souza", CONSULTA_DO_EDUARDO, FALTA_COM_A_BEATRIZ);
+        assertThat(agendamentosDo(resultado)).extracting(ag -> ag.getAgenda().getMedico().getId())
+                .contains(beatriz.getId(), eduardo.getId());
+    }
+
+    @Test
     void pacienteSoVeOsProprios() throws Exception {
         Paciente ana = pacientes.findByUsuarioLogin("ana.souza").orElseThrow();
 
@@ -87,7 +108,7 @@ class CalendarioIntegrationTests {
 
         assertThat(agendamentosDo(resultado)).isNotEmpty()
                 .allSatisfy(ag -> assertThat(ag.getPaciente().getId()).isEqualTo(ana.getId()));
-        assertThat(html).contains("14:30", "· Dra. Beatriz Rocha (Cardiologia)");
+        assertThat(html).contains("14:30", "· Dra. Beatriz Rocha (Cardiologia)", "datetime=\"2026-09-03T14:30\"");
         // A consulta do Carlos com o Dr. Eduardo, no mesmo mês, não aparece; nem o filtro de médicos.
         assertThat(html).doesNotContain("Dr. Eduardo Melo", "Carlos Lima", "name=\"medicoId\"");
         // O paciente não tem acesso à agenda do dia.
@@ -151,7 +172,7 @@ class CalendarioIntegrationTests {
     @Test
     void mesAusenteOuInvalidoMostraOMesAtual() throws Exception {
         YearMonth atual = YearMonth.now(clock);
-        for (String mes : new String[] {null, "", "abc", "2026-13", "2026-9", "+12026-01", "2026-09-03"}) {
+        for (String mes : new String[] {null, "", "abc", "2026-13", "2026-9", "+12026-01", "2026-09-03", "0000-05", "1899-12", "3000-01"}) {
             MockHttpServletRequestBuilder requisicao = get("/calendario").with(atendente);
             if (mes != null)
                 requisicao.param("mes", mes);

@@ -32,9 +32,9 @@ import java.util.regex.Pattern;
 @Controller
 public class CalendarioController {
 
-    // Só o formato AAAA-MM: anos com mais dígitos ou com sinal, que o YearMonth aceita, levariam
-    // a grade para fora do intervalo das datas.
-    private static final Pattern FORMATO_MES = Pattern.compile("\\d{4}-\\d{2}");
+    // Só o formato AAAA-MM e anos de 1900 a 2999: anos com mais dígitos, com sinal ou muito
+    // distantes, que o YearMonth aceita, levariam a grade para fora de qualquer agenda real.
+    private static final Pattern FORMATO_MES = Pattern.compile("(19|2\\d)\\d{2}-\\d{2}");
 
     private static final DateTimeFormatter MES_POR_EXTENSO =
             DateTimeFormatter.ofPattern("MMMM 'de' yyyy", Locale.of("pt", "BR"));

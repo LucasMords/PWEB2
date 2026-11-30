@@ -85,7 +85,7 @@
                             th:with="hora=${#temporals.format(ag.agenda.horario, 'HH:mm')},
                                      nome=${equipe ? ag.paciente.nome : ag.agenda.medico.nome + ' (' + ag.agenda.medico.especialidade + ')'}"
                             th:title="|${hora} · ${nome} · ${ag.status.descricao}|">
-                            <time class="calendario-hora" th:text="${hora}">09:00</time>
+                            <time class="calendario-hora" th:datetime="${ag.agenda.dataHora}" th:text="${hora}">09:00</time>
                             <span class="calendario-nome" th:text="|· ${nome}|">· Nome</span>
                             <span class="visually-hidden" th:text="|(${ag.status.descricao})|">(Agendado)</span>
                         </li>
