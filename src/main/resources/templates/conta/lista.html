@@ -6,7 +6,8 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <h1 class="h3 mb-3">Contas de acesso</h1>
+    <header th:replace="~{fragments/layout :: cabecalho('Contas de acesso',
+            'Contas do sistema e seus perfis. Quem esqueceu a senha recebe aqui uma provisória.', null)}"></header>
 
     <div th:replace="~{fragments/layout :: mensagem}"></div>
     <div th:replace="~{fragments/layout :: erro}"></div>
@@ -17,14 +18,30 @@
         Anote agora: ela não será mostrada de novo. A pessoa terá que trocá-la ao entrar.
     </div>
 
-    <form class="d-flex flex-wrap gap-2 mb-3" method="get" th:action="@{/contas/list}" role="search">
-        <input type="search" class="form-control w-auto" name="busca" th:value="${busca}"
-               placeholder="Usuário" aria-label="Usuário" maxlength="80">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        <a class="btn btn-outline-secondary" th:href="@{/contas/list}">Limpar</a>
+    <form class="card card-body border-0 shadow-sm mb-3 cartao-filtro" method="get" th:action="@{/contas/list}" role="search">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="busca">Buscar por usuário</label>
+                <input type="search" class="form-control" id="busca" name="busca" th:value="${busca}"
+                       placeholder="Usuário" maxlength="80">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+            <div class="col-auto">
+                <a class="btn btn-outline-secondary" th:href="@{/contas/list}">Limpar</a>
+            </div>
+        </div>
     </form>
 
-    <div class="alert alert-light border" th:if="${pagina.empty}">Nenhuma conta encontrada.</div>
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${pagina.empty}">
+        <div th:replace="~{fragments/layout :: vazio('bi-key', 'Nenhuma conta encontrada.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-outline-secondary" th:href="@{/contas/list}">Limpar a busca</a>
+            </th:block>
+        </div>
+    </th:block>
 
     <div class="card border-0 shadow-sm" th:unless="${pagina.empty}">
         <div class="table-responsive">

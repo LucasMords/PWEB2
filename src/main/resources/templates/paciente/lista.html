@@ -6,15 +6,17 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Pacientes</h1>
-        <a class="btn btn-primary" th:href="@{/pacientes/form}">Novo paciente</a>
-    </div>
+    <header th:replace="~{fragments/layout :: cabecalho('Pacientes', 'Cadastro dos pacientes da clínica, com busca por nome ou CPF.', ~{::acoes})}">
+        <th:block th:fragment="acoes">
+            <a class="btn btn-primary" th:href="@{/pacientes/form}">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Novo paciente</a>
+        </th:block>
+    </header>
 
     <div th:replace="~{fragments/layout :: mensagem}"></div>
     <div th:replace="~{fragments/layout :: erro}"></div>
 
-    <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/pacientes/list}" role="search">
+    <form class="card card-body border-0 shadow-sm mb-3 cartao-filtro" method="get" th:action="@{/pacientes/list}" role="search">
         <div class="row g-2 align-items-end">
             <div class="col-md-6">
                 <label class="form-label" for="busca">Buscar por nome ou CPF</label>
@@ -30,9 +32,16 @@
         </div>
     </form>
 
-    <div class="alert alert-light border" th:if="${pagina.empty}">
-        Nenhum paciente encontrado.
-    </div>
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${pagina.empty}">
+        <div th:replace="~{fragments/layout :: vazio('bi-people', 'Nenhum paciente encontrado.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-outline-secondary" th:href="@{/pacientes/list}"
+                   th:if="${!#strings.isEmpty(busca)}">Limpar a busca</a>
+                <a class="btn btn-primary" th:href="@{/pacientes/form}">Novo paciente</a>
+            </th:block>
+        </div>
+    </th:block>
 
     <div class="card border-0 shadow-sm" th:unless="${pagina.empty}">
         <div class="table-responsive">

@@ -8,11 +8,9 @@
 <main class="container">
     <div class="row">
         <div class="col-lg-8">
-            <h1 class="h3 mb-1">Gerar horários em lote</h1>
-            <p class="text-secondary">
-                Um horário a cada intervalo, do horário inicial ao final, nos dias da semana marcados.
-                Horários que se sobrepõem a outros já cadastrados ou que já passaram são ignorados, então o mesmo lote pode ser gerado de novo.
-            </p>
+            <header th:replace="~{fragments/layout :: cabecalho('Gerar horários em lote',
+                    'Um horário a cada intervalo, do horário inicial ao final, nos dias da semana marcados. Horários que se sobrepõem a outros já cadastrados ou que já passaram são ignorados, então o mesmo lote pode ser gerado de novo.',
+                    null)}"></header>
 
             <div th:replace="~{fragments/layout :: mensagem}"></div>
 

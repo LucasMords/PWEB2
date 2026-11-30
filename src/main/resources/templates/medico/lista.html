@@ -6,16 +6,27 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Médicos</h1>
-        <!-- Esconder o botão é só comodidade: quem protege a URL é a SecurityConfiguration. -->
-        <a class="btn btn-primary" th:href="@{/medicos/form}" sec:authorize="hasRole('ADMIN')">Novo médico</a>
-    </div>
+    <header th:replace="~{fragments/layout :: cabecalho('Médicos', 'Corpo clínico, com CRM e especialidade.', ~{::acoes})}">
+        <th:block th:fragment="acoes">
+            <!-- Esconder o botão é só comodidade: quem protege a URL é a SecurityConfiguration. -->
+            <a class="btn btn-primary" th:href="@{/medicos/form}" sec:authorize="hasRole('ADMIN')">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Novo médico</a>
+        </th:block>
+    </header>
 
     <div th:replace="~{fragments/layout :: mensagem}"></div>
     <div th:replace="~{fragments/layout :: erro}"></div>
 
-    <div class="card border-0 shadow-sm">
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${#lists.isEmpty(medicos)}">
+        <div th:replace="~{fragments/layout :: vazio('bi-person-badge', 'Nenhum médico cadastrado.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-primary" th:href="@{/medicos/form}" sec:authorize="hasRole('ADMIN')">Novo médico</a>
+            </th:block>
+        </div>
+    </th:block>
+
+    <div class="card border-0 shadow-sm" th:unless="${#lists.isEmpty(medicos)}">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>

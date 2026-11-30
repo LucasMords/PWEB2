@@ -8,7 +8,8 @@
 <main class="container">
     <div class="row">
         <div class="col-lg-6">
-            <h1 class="h3 mb-3">Trocar senha</h1>
+            <header th:replace="~{fragments/layout :: cabecalho('Trocar senha',
+                    'Ao trocar, as outras sessões abertas da sua conta são encerradas.', null)}"></header>
 
             <div class="alert alert-warning" role="alert" th:if="${provisoria}">
                 Sua senha é provisória. Escolha uma nova para continuar usando o sistema.

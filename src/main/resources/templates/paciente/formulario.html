@@ -8,7 +8,8 @@
 <main class="container">
     <div class="row">
         <div class="col-lg-8">
-            <h1 class="h3 mb-3" th:text="${paciente.id == null ? 'Novo paciente' : 'Editar paciente'}"></h1>
+            <header th:replace="~{fragments/layout :: cabecalho(${paciente.id == null ? 'Novo paciente' : 'Editar paciente'},
+                    'Dados pessoais e de contato do paciente. Os campos são conferidos ao salvar.', null)}"></header>
 
             <!-- novalidate: o navegador não valida nada; quem valida é o back-end -->
             <form class="card card-body border-0 shadow-sm"

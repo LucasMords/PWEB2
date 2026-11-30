@@ -6,102 +6,155 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <h1 class="h3">Sistema de consultas</h1>
-    <p class="text-secondary" sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">
-        Cadastre pacientes e médicos e gerencie a agenda, os agendamentos e as consultas.</p>
-    <p class="text-secondary" sec:authorize="!hasAnyRole('ADMIN','ATENDENTE','MEDICO')">
-        Acompanhe aqui os seus agendamentos e as consultas já realizadas. Para marcar, remarcar ou cancelar, fale com o atendimento da clínica.</p>
+    <!-- O subtítulo muda com o perfil: a equipe administra; o paciente só acompanha. -->
+    <header th:replace="~{fragments/layout :: cabecalho('Sistema de consultas',
+            ${#authorization.expression('hasAnyRole(''ADMIN'',''ATENDENTE'',''MEDICO'')')}
+                ? 'Cadastre pacientes e médicos e gerencie a agenda, os agendamentos e as consultas.'
+                : 'Acompanhe aqui os seus agendamentos e as consultas já realizadas. Para marcar, remarcar ou cancelar, fale com o atendimento da clínica.',
+            null)}"></header>
 
     <div th:replace="~{fragments/layout :: erro}"></div>
 
     <!-- Administração e atendimento: resumo de hoje, todos os médicos -->
-    <section class="card border-0 shadow-sm mb-4" th:if="${resumoDoDia != null}">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h5 mb-0">Hoje, <span th:text="${#temporals.format(hoje, 'dd/MM/yyyy')}"></span></h2>
-                <a class="btn btn-sm btn-outline-primary" th:href="@{/agenda/dia}">Abrir a agenda do dia</a>
-            </div>
-            <div class="row g-3 text-center">
-                <div class="col-6 col-md">
-                    <div class="painel-numero" th:text="${resumoDoDia.horarios}">0</div>
-                    <div class="text-secondary small">horários</div>
-                </div>
-                <div class="col-6 col-md">
-                    <div class="painel-numero" th:text="${resumoDoDia.livres}">0</div>
-                    <div class="text-secondary small">livres</div>
-                </div>
-                <div class="col-4 col-md">
-                    <div class="painel-numero text-warning-emphasis" th:text="${resumoDoDia.aguardando}">0</div>
-                    <div class="text-secondary small">aguardando</div>
-                </div>
-                <div class="col-4 col-md">
-                    <div class="painel-numero text-success" th:text="${resumoDoDia.realizados}">0</div>
-                    <div class="text-secondary small">realizadas</div>
-                </div>
-                <div class="col-4 col-md">
-                    <div class="painel-numero text-secondary" th:text="${resumoDoDia.faltas}">0</div>
-                    <div class="text-secondary small">faltas</div>
-                </div>
-            </div>
+    <section class="mb-4" th:if="${resumoDoDia != null}" aria-labelledby="tituloResumo">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="painel-secao-titulo mb-0" id="tituloResumo">
+                Hoje, <span th:text="${#temporals.format(hoje, 'dd/MM/yyyy')}"></span></h2>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/agenda/dia}">
+                <i class="bi bi-calendar-day" aria-hidden="true"></i> Abrir a agenda do dia</a>
         </div>
+        <div th:replace="~{fragments/painel :: numeros(${resumoDoDia})}"></div>
     </section>
 
-    <!-- Médico: os próprios horários de hoje -->
-    <section class="card border-0 shadow-sm mb-4" th:if="${agendaDoMedico != null}">
-        <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 class="h5 mb-0">Seus horários de hoje</h2>
-                <a class="btn btn-sm btn-outline-primary" th:href="@{/agenda/dia}">Abrir a agenda do dia</a>
-            </div>
-            <p class="text-secondary mb-0" th:if="${agendaDoMedico.vazia}">
-                Nenhum horário cadastrado para hoje. <a th:href="@{/agenda/lote}">Gerar horários</a></p>
-            <ul class="list-group list-group-flush" th:unless="${agendaDoMedico.vazia}">
-                <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0"
-                    th:each="linha : ${agendaDoMedico.grupos[0].linhas}">
-                    <strong th:text="${#temporals.format(linha.agenda.horario, 'HH:mm')}">08:00</strong>
-                    <span class="text-secondary" th:if="${linha.livre}">Livre</span>
-                    <th:block th:unless="${linha.livre}">
-                        <span th:text="${linha.agendamento.paciente.nome}">Paciente</span>
-                        <span th:replace="~{fragments/layout :: statusAgendamento(${linha.agendamento.status})}"></span>
-                    </th:block>
-                </li>
-            </ul>
+    <!-- Médico: os próprios horários de hoje, com os números em cima e a lista embaixo -->
+    <section class="mb-4" th:if="${agendaDoMedico != null}" aria-labelledby="tituloMedico">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="painel-secao-titulo mb-0" id="tituloMedico">Seus horários de hoje</h2>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/agenda/dia}">
+                <i class="bi bi-calendar-day" aria-hidden="true"></i> Abrir a agenda do dia</a>
         </div>
+
+        <th:block th:if="${agendaDoMedico.vazia}">
+            <div th:replace="~{fragments/layout :: vazio('bi-calendar-x', 'Nenhum horário cadastrado para hoje.', ~{::acaoMedico})}">
+                <th:block th:fragment="acaoMedico">
+                    <a class="btn btn-primary" th:href="@{/agenda/lote}">Gerar horários</a>
+                </th:block>
+            </div>
+        </th:block>
+
+        <th:block th:unless="${agendaDoMedico.vazia}">
+            <div class="mb-3" th:insert="~{fragments/painel :: numeros(${agendaDoMedico.resumo})}"></div>
+            <div class="card border-0 shadow-sm">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-4"
+                        th:each="linha : ${agendaDoMedico.grupos[0].linhas}">
+                        <strong class="coluna-horario" th:text="${#temporals.format(linha.agenda.horario, 'HH:mm')}">08:00</strong>
+                        <span class="text-secondary" th:if="${linha.livre}">Livre</span>
+                        <th:block th:unless="${linha.livre}">
+                            <span th:text="${linha.agendamento.paciente.nome}">Paciente</span>
+                            <span th:replace="~{fragments/layout :: statusAgendamento(${linha.agendamento.status})}"></span>
+                        </th:block>
+                    </li>
+                </ul>
+            </div>
+        </th:block>
     </section>
 
-    <!-- Paciente: o próximo agendamento -->
-    <section class="card border-0 shadow-sm mb-4" th:if="${pacienteDoPainel}">
-        <div class="card-body">
-            <h2 class="h5">Seu próximo agendamento</h2>
-            <p class="text-secondary mb-0" th:if="${proximoAgendamento == null}">
-                Você não tem consultas marcadas.</p>
-            <th:block th:if="${proximoAgendamento != null}" th:with="agenda=${proximoAgendamento.agenda}">
-                <p class="fs-5 mb-1">
+    <!-- Paciente: o próximo agendamento em destaque, no verde da barra lateral -->
+    <section class="mb-4" th:if="${pacienteDoPainel}">
+        <div class="card border-0 shadow-sm painel-destaque" th:if="${proximoAgendamento != null}"
+             th:with="agenda=${proximoAgendamento.agenda}">
+            <div class="card-body">
+                <h2 class="painel-destaque-rotulo">
+                    <i class="bi bi-calendar-heart" aria-hidden="true"></i> Seu próximo agendamento</h2>
+                <p class="painel-destaque-data mb-1">
                     <span th:text="${#temporals.format(agenda.data, 'dd/MM/yyyy')}">01/01/2030</span>
                     às <span th:text="${#temporals.format(agenda.horario, 'HH:mm')}">08:00</span>
                 </p>
-                <p class="text-secondary mb-0">
+                <p class="painel-destaque-detalhe mb-0">
                     <span th:text="${agenda.medico.nome}">Médico</span> &middot;
                     <span th:text="${agenda.medico.especialidade}">Especialidade</span>
                 </p>
-            </th:block>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm" th:if="${proximoAgendamento == null}">
+            <div class="card-body">
+                <h2 class="painel-secao-titulo">Seu próximo agendamento</h2>
+                <p class="text-secondary mb-0">Você não tem consultas marcadas.</p>
+            </div>
         </div>
     </section>
 
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" th:href="@{/agenda/list}" sec:authorize="hasRole('ATENDENTE')">Agendar horário</a>
-        <a class="btn btn-outline-secondary" th:href="@{/agenda/form}"
-           sec:authorize="hasRole('MEDICO')">Cadastrar horário</a>
-        <a class="btn btn-outline-secondary" th:href="@{/agendamentos/list}"
-           sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">Agendamentos</a>
-        <a class="btn btn-outline-secondary" th:href="@{/pacientes/form}"
-           sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">Novo paciente</a>
-        <a class="btn btn-outline-secondary" th:href="@{/medicos/form}" sec:authorize="hasRole('ADMIN')">Novo médico</a>
-        <a class="btn btn-outline-secondary" th:href="@{/usuario/agendamentos}"
-           sec:authorize="hasAnyRole('PACIENTE','MEDICO')">Meus agendamentos</a>
-        <a class="btn btn-outline-secondary" th:href="@{/usuario/consultas}"
-           sec:authorize="hasAnyRole('PACIENTE','MEDICO')">Minhas consultas</a>
-    </div>
+    <!-- Atalhos: cada cartão aparece só para quem pode abrir a página (mesmas regras de antes). -->
+    <section aria-labelledby="tituloAtalhos">
+        <h2 class="painel-secao-titulo" id="tituloAtalhos">Atalhos</h2>
+        <div class="row g-3">
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasRole('ATENDENTE')">
+                <a class="atalho" th:href="@{/agenda/list}">
+                    <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Agendar horário</span>
+                        <span class="atalho-descricao">Escolher um horário livre para o paciente</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasRole('MEDICO')">
+                <a class="atalho" th:href="@{/agenda/form}">
+                    <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Cadastrar horário</span>
+                        <span class="atalho-descricao">Abrir um horário na sua agenda</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">
+                <a class="atalho" th:href="@{/agendamentos/list}">
+                    <span class="painel-indicador-icone painel-tom-azul"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Agendamentos</span>
+                        <span class="atalho-descricao">Consultar, confirmar e cancelar</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">
+                <a class="atalho" th:href="@{/pacientes/form}">
+                    <span class="painel-indicador-icone painel-tom-azul"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Novo paciente</span>
+                        <span class="atalho-descricao">Cadastrar um paciente e a conta dele</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasRole('ADMIN')">
+                <a class="atalho" th:href="@{/medicos/form}">
+                    <span class="painel-indicador-icone painel-tom-azul"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Novo médico</span>
+                        <span class="atalho-descricao">Cadastrar um médico e a conta dele</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasAnyRole('PACIENTE','MEDICO')">
+                <a class="atalho" th:href="@{/usuario/agendamentos}">
+                    <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-calendar-heart" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Meus agendamentos</span>
+                        <span class="atalho-descricao">Os horários marcados com você</span>
+                    </span>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-4" sec:authorize="hasAnyRole('PACIENTE','MEDICO')">
+                <a class="atalho" th:href="@{/usuario/consultas}">
+                    <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-journal-medical" aria-hidden="true"></i></span>
+                    <span>
+                        <span class="atalho-titulo">Minhas consultas</span>
+                        <span class="atalho-descricao">O histórico de atendimentos</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
 </main>
 
 </body>

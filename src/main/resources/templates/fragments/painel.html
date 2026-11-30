@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Cartões de números do painel inicial, a partir de um AgendaDoDiaService.Resumo.
+     Usado no resumo da clínica (administração e atendimento) e no resumo do médico.
+     Cada cor tem ícone e legenda próprios, para não depender só da cor (acessibilidade). -->
+<div th:fragment="numeros(resumo)" class="row g-3">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="painel-indicador">
+                <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-clock" aria-hidden="true"></i></span>
+                <div>
+                    <div class="painel-numero" th:text="${resumo.horarios}">0</div>
+                    <div class="painel-indicador-legenda">horários</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="painel-indicador">
+                <span class="painel-indicador-icone painel-tom-azul"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+                <div>
+                    <div class="painel-numero" th:text="${resumo.livres}">0</div>
+                    <div class="painel-indicador-legenda">livres</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="painel-indicador">
+                <span class="painel-indicador-icone painel-tom-amarelo"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                <div>
+                    <div class="painel-numero" th:text="${resumo.aguardando}">0</div>
+                    <div class="painel-indicador-legenda">aguardando</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="painel-indicador">
+                <span class="painel-indicador-icone painel-tom-verde"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+                <div>
+                    <div class="painel-numero" th:text="${resumo.realizados}">0</div>
+                    <div class="painel-indicador-legenda">realizadas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="painel-indicador">
+                <span class="painel-indicador-icone painel-tom-cinza"><i class="bi bi-person-x" aria-hidden="true"></i></span>
+                <div>
+                    <div class="painel-numero" th:text="${resumo.faltas}">0</div>
+                    <div class="painel-indicador-legenda">faltas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -6,20 +6,22 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h1 class="h3 mb-0">Horários disponíveis</h1>
+    <header th:replace="~{fragments/layout :: cabecalho('Horários disponíveis',
+            'Horários livres a partir de agora, com filtro por médico, especialidade e data.', ~{::acoes})}">
         <!-- Esconder o botão é só comodidade: quem protege a URL é a SecurityConfiguration. -->
-        <div class="d-flex flex-wrap gap-2" sec:authorize="hasRole('MEDICO')">
-            <a class="btn btn-outline-primary" th:href="@{/agenda/lote}">Gerar horários em lote</a>
-            <a class="btn btn-primary" th:href="@{/agenda/form}">Cadastrar horário</a>
-        </div>
-    </div>
+        <th:block th:fragment="acoes" sec:authorize="hasRole('MEDICO')">
+            <a class="btn btn-outline-primary" th:href="@{/agenda/lote}">
+                <i class="bi bi-calendar-range" aria-hidden="true"></i> Gerar horários em lote</a>
+            <a class="btn btn-primary" th:href="@{/agenda/form}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar horário</a>
+        </th:block>
+    </header>
 
     <div th:replace="~{fragments/layout :: mensagem}"></div>
     <div th:replace="~{fragments/layout :: erro}"></div>
 
     <!-- Filtros: enviados por GET, para que a busca possa ser recarregada e compartilhada -->
-    <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/agenda/list}" th:object="${filtro}">
+    <form class="card card-body border-0 shadow-sm mb-3 cartao-filtro" method="get" th:action="@{/agenda/list}" th:object="${filtro}">
         <div class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label class="form-label" for="medicoId">Médico</label>
@@ -47,9 +49,15 @@
         </div>
     </form>
 
-    <div class="alert alert-light border" th:if="${pagina.empty}">
-        Nenhum horário disponível encontrado.
-    </div>
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${pagina.empty}">
+        <div th:replace="~{fragments/layout :: vazio('bi-calendar-x', 'Nenhum horário disponível encontrado.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-outline-secondary" th:href="@{/agenda/list}">Limpar os filtros</a>
+                <a class="btn btn-primary" th:href="@{/agenda/lote}" sec:authorize="hasRole('MEDICO')">Gerar horários</a>
+            </th:block>
+        </div>
+    </th:block>
 
     <div class="card border-0 shadow-sm" th:unless="${pagina.empty}">
         <div class="table-responsive">

@@ -58,6 +58,28 @@ class PainelEBuscaIntegrationTests {
     }
 
     @Test
+    void painelMostraCartoesDeNumerosEAtalhosConformeOPerfil() throws Exception {
+        // Atendimento: cartões de números do dia e atalhos da equipe, sem o destaque do paciente.
+        mvc.perform(get("/").with(atendente))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"painel-indicador\"")))
+                .andExpect(content().string(containsString(">realizadas<")))
+                .andExpect(content().string(containsString("class=\"atalho\" href=\"/agenda/list\"")))
+                .andExpect(content().string(containsString("class=\"atalho\" href=\"/pacientes/form\"")))
+                .andExpect(content().string(not(containsString("class=\"atalho\" href=\"/medicos/form\""))))
+                .andExpect(content().string(not(containsString("painel-destaque"))));
+
+        // Paciente: o próximo agendamento em destaque e só os atalhos da própria área.
+        mvc.perform(get("/").with(httpBasic("ana.souza", "Paciente123")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("painel-destaque")))
+                .andExpect(content().string(containsString("class=\"atalho\" href=\"/usuario/agendamentos\"")))
+                .andExpect(content().string(containsString("class=\"atalho\" href=\"/usuario/consultas\"")))
+                .andExpect(content().string(not(containsString("class=\"painel-indicador\""))))
+                .andExpect(content().string(not(containsString("class=\"atalho\" href=\"/pacientes/form\""))));
+    }
+
+    @Test
     void medicoVeSoOsPropriosHorariosDeHoje() throws Exception {
         Medico eduardo = medicos.findByUsuarioLogin("eduardo.melo").orElseThrow();
         Paciente carlos = pacientes.findByUsuarioLogin("carlos.lima").orElseThrow();

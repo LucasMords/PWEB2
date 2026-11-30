@@ -6,10 +6,10 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container">
-    <h1 class="h3 mb-1">Auditoria</h1>
-    <p class="text-secondary">Quem fez o quê e quando. Os registros não podem ser alterados nem excluídos pelo sistema.</p>
+    <header th:replace="~{fragments/layout :: cabecalho('Auditoria',
+            'Quem fez o quê e quando. Os registros não podem ser alterados nem excluídos pelo sistema.', null)}"></header>
 
-    <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/auditoria}">
+    <form class="card card-body border-0 shadow-sm mb-3 cartao-filtro" method="get" th:action="@{/auditoria}">
         <div class="row g-3 align-items-end">
             <div class="col-md-3">
                 <label class="form-label" for="usuario">Usuário</label>
@@ -38,7 +38,14 @@
         </div>
     </form>
 
-    <div class="alert alert-light border" th:if="${pagina.empty}">Nenhum registro encontrado.</div>
+    <!--/* th:replace roda antes do th:if, por isso a condição fica num bloco em volta. */-->
+    <th:block th:if="${pagina.empty}">
+        <div th:replace="~{fragments/layout :: vazio('bi-shield-check', 'Nenhum registro encontrado.', ~{::acaoVazia})}">
+            <th:block th:fragment="acaoVazia">
+                <a class="btn btn-outline-secondary" th:href="@{/auditoria}">Limpar os filtros</a>
+            </th:block>
+        </div>
+    </th:block>
 
     <div class="card border-0 shadow-sm" th:unless="${pagina.empty}">
         <div class="table-responsive">

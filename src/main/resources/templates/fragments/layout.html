@@ -131,6 +131,33 @@
     </header>
 </div>
 
+<!-- Cabeçalho padrão das telas: título e subtítulo à esquerda, ações principais à direita.
+     No celular as ações descem para baixo do título, para os botões não espremerem o texto.
+     "subtitulo" e "acoes" podem ser null. As ações são marcação da própria página, passada como
+     fragmento (~{::acoes}), para que cada botão mantenha o seu sec:authorize:
+       <header th:replace="~{fragments/layout :: cabecalho('Pacientes', null, ~{::acoes})}">
+           <th:block th:fragment="acoes"><a class="btn btn-primary" ...>Novo</a></th:block>
+       </header>
+     Se o perfil não puder ver nenhuma ação, a área fica sem elementos e o estilo.css a esconde. -->
+<header th:fragment="cabecalho(titulo, subtitulo, acoes)" class="cabecalho-pagina">
+    <div class="cabecalho-pagina-texto">
+        <h1 class="cabecalho-pagina-titulo" th:text="${titulo}">Título</h1>
+        <p class="cabecalho-pagina-subtitulo" th:if="${subtitulo != null}" th:text="${subtitulo}">Subtítulo</p>
+    </div>
+    <!--/* O th:insert roda antes do th:if no mesmo elemento; por isso a condição fica no bloco. */-->
+    <th:block th:if="${acoes != null}"><div class="cabecalho-pagina-acoes" th:insert="${acoes}"></div></th:block>
+</header>
+
+<!-- Estado vazio de uma lista: ícone, mensagem e, se a página passar, uma ação para sair dele.
+     "acao" segue o mesmo padrão das ações do cabeçalho (fragmento da página ou null). -->
+<div th:fragment="vazio(icone, mensagem, acao)" class="card border-0 shadow-sm estado-vazio">
+    <div class="card-body">
+        <i class="bi estado-vazio-icone" th:classappend="${icone}" aria-hidden="true"></i>
+        <p class="estado-vazio-mensagem" th:text="${mensagem}">Nada encontrado.</p>
+        <th:block th:if="${acao != null}"><div class="estado-vazio-acao" th:insert="${acao}"></div></th:block>
+    </div>
+</div>
+
 <!-- Mensagem de sucesso enviada pelo controller via RedirectAttributes (flash) -->
 <div th:fragment="mensagem" th:if="${mensagem}" class="alert alert-success" role="alert"
      th:text="${mensagem}"></div>

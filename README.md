@@ -108,14 +108,23 @@ nao expoe a requisicao aos templates, o `NavegacaoAdvice` coloca o caminho atual
 Bootstrap), aberto pelo botao da faixa superior; por isso o JavaScript do Bootstrap e
 carregado em todas as paginas, no `<head>`, com `defer`. A pagina de login tem layout proprio.
 
+Dentro do `<main>`, as telas comecam pelo fragmento `cabecalho(titulo, subtitulo, acoes)`:
+titulo e subtitulo a esquerda e as acoes principais a direita (no celular, elas descem para
+baixo do titulo). As acoes sao marcacao da propria pagina, passada como fragmento
+(`~{::acoes}`), para cada botao manter o seu `sec:authorize`. As listas ficam em cartoes
+(`card border-0 shadow-sm` com `table-responsive`), os filtros em um cartao proprio e a
+lista vazia usa o fragmento `vazio(icone, mensagem, acao)`, com a acao que o perfil pode fazer.
+
 ## Painel inicial e busca de pacientes
 
-A pagina inicial mostra um painel conforme o perfil, so com dados que o perfil ja pode ver:
+A pagina inicial mostra um painel conforme o perfil, so com dados que o perfil ja pode ver,
+e atalhos em cartoes para as paginas que o perfil pode abrir:
 
-- administracao e atendimento: o resumo de hoje de todos os medicos (horarios, livres,
-  aguardando, realizadas e faltas), com atalho para a agenda do dia;
-- medico: os proprios horarios de hoje, com o paciente e a situacao de cada um;
-- paciente: o proximo agendamento (data, hora, medico e especialidade).
+- administracao e atendimento: o resumo de hoje de todos os medicos em cartoes de numeros
+  (horarios, livres, aguardando, realizadas e faltas), com atalho para a agenda do dia;
+- medico: os mesmos numeros so da propria agenda e os horarios de hoje, com o paciente e a
+  situacao de cada um;
+- paciente: o proximo agendamento em destaque (data, hora, medico e especialidade).
 
 A lista de pacientes e paginada (10 por pagina, em ordem alfabetica) e tem busca por parte
 do nome, sem diferenciar maiusculas, ou pelos digitos do CPF, com ou sem pontuacao. O
