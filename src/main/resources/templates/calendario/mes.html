@@ -9,22 +9,19 @@
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
 <main class="container" th:with="mes=${calendario.mes}, nomesDosDias=${ {'Dom','Seg','Ter','Qua','Qui','Sex','Sáb'} }">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-            <h1 class="h3 mb-0">Calendário</h1>
-            <p class="text-secondary mb-0">
-                <span th:text="${mesPorExtenso}">Janeiro de 2030</span>
-                <span class="badge text-bg-primary ms-1" th:if="${mes == mesAtual}">Mês atual</span>
-            </p>
-        </div>
-        <nav class="d-flex flex-wrap gap-2" aria-label="Navegação entre os meses">
-            <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.anterior}, medicoId=${medicoId})}">
-                <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</a>
-            <a class="btn btn-outline-secondary" th:href="@{/calendario(medicoId=${medicoId})}">Hoje</a>
-            <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.proximo}, medicoId=${medicoId})}">
-                Próximo <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-        </nav>
-    </div>
+    <!-- O subtítulo é o mês por extenso; quando é o mês atual, o botão "Hoje" fica marcado como atual. -->
+    <header th:replace="~{fragments/layout :: cabecalho('Calendário', ${mes == mesAtual} ? |${mesPorExtenso} (mês atual)| : ${mesPorExtenso}, ~{::acoes})}">
+        <th:block th:fragment="acoes">
+            <div class="btn-group" role="group" aria-label="Navegar entre os meses">
+                <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.anterior}, medicoId=${medicoId})}">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</a>
+                <a class="btn btn-outline-secondary" th:href="@{/calendario(medicoId=${medicoId})}"
+                   th:classappend="${mes == mesAtual} ? 'active'" th:aria-current="${mes == mesAtual} ? 'date'">Hoje</a>
+                <a class="btn btn-outline-secondary" th:href="@{/calendario(mes=${calendario.proximo}, medicoId=${medicoId})}">
+                    Próximo <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </div>
+        </th:block>
+    </header>
 
     <form class="card card-body border-0 shadow-sm mb-3" method="get" th:action="@{/calendario}">
         <div class="row g-3 align-items-end">
