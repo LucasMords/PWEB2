@@ -111,8 +111,9 @@
     </aside>
 
     <header class="faixa-superior">
+        <!-- Quem não está logado não tem links no menu: o botão abriria uma barra vazia. -->
         <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas"
-                data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir o menu">
+                sec:authorize="isAuthenticated()" data-bs-target="#menuLateral" aria-controls="menuLateral" aria-label="Abrir o menu">
             <i class="bi bi-list" aria-hidden="true"></i></button>
         <a class="faixa-superior-marca d-lg-none" th:href="@{/}">Clínica IFTO</a>
 

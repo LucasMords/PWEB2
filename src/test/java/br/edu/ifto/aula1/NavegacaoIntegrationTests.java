@@ -61,6 +61,24 @@ class NavegacaoIntegrationTests {
     }
 
     @Test
+    void medicoVeOsGruposDaEquipeEAMinhaAreaMasNaoAAdministracao() throws Exception {
+        String html = html(get("/").with(httpBasic("beatriz.rocha", "Medico123")), 200);
+
+        assertThat(html).contains(">Agenda<", ">Atendimento<", ">Cadastros<", ">Minha área<",
+                "href=\"/agenda/dia\"", "href=\"/pacientes/list\"",
+                "href=\"/usuario/agendamentos\"", "href=\"/usuario/consultas\"", "href=\"/usuario/dados\"");
+        assertThat(html).doesNotContain(">Administração<", "href=\"/contas/list\"", "href=\"/auditoria\"");
+    }
+
+    @Test
+    void anonimoNaoRecebeOBotaoDoMenuEOLogadoRecebe() throws Exception {
+        // aria-controls só existe no botão que abre o menu (o de fechar fica dentro da barra).
+        String botaoDoMenu = "aria-controls=\"menuLateral\"";
+        assertThat(html(get("/privacidade"), 200)).doesNotContain(botaoDoMenu);
+        assertThat(html(get("/privacidade").with(atendente), 200)).contains(botaoDoMenu);
+    }
+
+    @Test
     void atendenteNaoVeAAdministracao() throws Exception {
         String html = html(get("/").with(atendente), 200);
 
