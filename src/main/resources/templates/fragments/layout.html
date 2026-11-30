@@ -42,6 +42,10 @@
                     <a class="nav-link" th:href="@{/}" sec:authorize="isAuthenticated()"
                        th:classappend="${c == '/'} ? 'active'" th:aria-current="${c == '/'} ? 'page'">
                         <i class="bi bi-house-door" aria-hidden="true"></i> Início</a>
+                    <a class="nav-link" th:href="@{/calendario}" sec:authorize="isAuthenticated()"
+                       th:with="ativo=${#strings.startsWith(c, '/calendario')}"
+                       th:classappend="${ativo} ? 'active'" th:aria-current="${ativo} ? 'page'">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i> Calendário</a>
 
                     <!-- Agenda, atendimento e cadastros: só a equipe. O paciente e o médico veem o que é deles em "Minha área". -->
                     <th:block sec:authorize="hasAnyRole('ADMIN','ATENDENTE','MEDICO')">

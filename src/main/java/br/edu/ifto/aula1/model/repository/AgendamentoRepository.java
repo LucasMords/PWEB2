@@ -56,6 +56,41 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                                                   @Param("data") LocalDate data,
                                                   @Param("cancelado") StatusAgendamento cancelado);
 
+    /**
+     * Agendamentos que ocupam horários entre duas datas (inclusive), sem os cancelados, com
+     * horário, médico e paciente na mesma consulta. "medicoId" null = todos os médicos.
+     * Usado pelo calendário mensal, que mostra a grade inteira com uma só ida ao banco.
+     */
+    @Query("""
+            select ag from Agendamento ag
+              join fetch ag.agenda a
+              join fetch a.medico m
+              join fetch ag.paciente p
+            where a.data between :inicio and :fim
+              and ag.status <> :cancelado
+              and (:medicoId is null or m.id = :medicoId)
+            order by a.data, a.horario, m.nome, ag.id
+            """)
+    List<Agendamento> buscarAtivosNoPeriodo(@Param("inicio") LocalDate inicio,
+                                            @Param("fim") LocalDate fim,
+                                            @Param("medicoId") Long medicoId,
+                                            @Param("cancelado") StatusAgendamento cancelado);
+
+    /** Agendamentos do paciente entre duas datas (inclusive), sem os cancelados, com horário e médico. */
+    @Query("""
+            select ag from Agendamento ag
+              join fetch ag.agenda a
+              join fetch a.medico m
+            where ag.paciente.id = :pacienteId
+              and a.data between :inicio and :fim
+              and ag.status <> :cancelado
+            order by a.data, a.horario, ag.id
+            """)
+    List<Agendamento> buscarAtivosDoPacienteNoPeriodo(@Param("pacienteId") Long pacienteId,
+                                                      @Param("inicio") LocalDate inicio,
+                                                      @Param("fim") LocalDate fim,
+                                                      @Param("cancelado") StatusAgendamento cancelado);
+
     /** Agendamentos do paciente com este status a partir de um instante, do mais próximo ao mais distante. */
     @Query("""
             select ag from Agendamento ag
