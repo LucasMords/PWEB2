@@ -1,9 +1,10 @@
-/* O layout vem do Bootstrap 5.3; aqui ficam apenas as cores da clínica. */
+/* O layout vem do Bootstrap 5.3; aqui ficam as cores da clínica e a barra lateral de navegação. */
 
 :root {
     --clinica-verde: #126b5b;
     --clinica-verde-escuro: #0e5548;
     --clinica-verde-claro: #e2efec;
+    --barra-lateral-largura: 16rem;
 }
 
 body {
@@ -11,8 +12,162 @@ body {
     background-color: #f3f7f6;
 }
 
-.navbar-clinica {
-    background-color: var(--clinica-verde);
+/* ---------- Navegação: barra lateral + faixa superior (fragmento navbar) ---------- */
+
+.barra-lateral .offcanvas-lg {
+    --bs-offcanvas-width: var(--barra-lateral-largura);
+    --bs-offcanvas-bg: var(--clinica-verde-escuro);
+}
+
+/* Em coluna nos dois modos: o Bootstrap põe o corpo do offcanvas-lg em linha nas telas grandes. */
+.barra-lateral .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 0.85rem;
+}
+
+.barra-lateral-marca {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.barra-lateral-marca .bi {
+    font-size: 1.5rem;
+    color: #8fd9c5;
+}
+
+.offcanvas-body > .barra-lateral-marca {
+    padding: 0.25rem 0.85rem 1rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.barra-lateral-marca:hover,
+.barra-lateral-marca:focus {
+    color: #ffffff;
+}
+
+.barra-lateral-titulo {
+    margin: 1.25rem 0.85rem 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.barra-lateral-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    margin-bottom: 0.15rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.88);
+    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+}
+
+.barra-lateral-nav .nav-link .bi {
+    font-size: 1.1rem;
+}
+
+.barra-lateral-nav .nav-link:hover,
+.barra-lateral-nav .nav-link:focus-visible {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* A página atual em destaque: fundo claro, que se distingue do hover sem depender só da cor do texto. */
+.barra-lateral-nav .nav-link.active {
+    font-weight: 600;
+    color: var(--clinica-verde-escuro);
+    background-color: #ffffff;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+}
+
+.faixa-superior {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem;
+    margin-bottom: 1.5rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 0 rgba(18, 107, 91, 0.08), 0 2px 8px rgba(18, 107, 91, 0.06);
+}
+
+.faixa-superior-marca {
+    font-weight: 700;
+    color: var(--clinica-verde-escuro);
+    text-decoration: none;
+}
+
+.faixa-superior-usuario {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.faixa-superior-nome {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: var(--clinica-verde-escuro);
+    text-decoration: none;
+}
+
+.faixa-superior-nome:hover {
+    text-decoration: underline;
+}
+
+.layout-navegacao ~ main {
+    padding-bottom: 2rem;
+}
+
+/* Celular e tablet: a barra é um offcanvas que desliza da esquerda. */
+@media (max-width: 991.98px) {
+    .barra-lateral .offcanvas-lg {
+        background-image: linear-gradient(180deg, var(--clinica-verde) 0%, var(--clinica-verde-escuro) 100%);
+    }
+
+    .barra-lateral .offcanvas-body {
+        padding-top: 0;
+    }
+}
+
+/* Telas grandes: barra fixa, e o restante da página começa depois dela. O recuo vai no <body>
+   (só nas páginas com o fragmento) para o .container do <main> continuar centralizado no espaço que sobra. */
+@media (min-width: 992px) {
+    body:has(> .layout-navegacao) {
+        padding-left: var(--barra-lateral-largura);
+    }
+
+    .barra-lateral {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1030;
+        width: var(--barra-lateral-largura);
+        overflow-y: auto;
+        background-image: linear-gradient(180deg, var(--clinica-verde) 0%, var(--clinica-verde-escuro) 100%);
+    }
+
+    .faixa-superior {
+        padding: 0.5rem 1.5rem;
+    }
 }
 
 .btn-primary {
